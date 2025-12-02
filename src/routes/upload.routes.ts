@@ -6,24 +6,26 @@ import { s3Client } from '../lib/s3Client';
 const router = Router();
 
 router.post('/sign', async (req, res) => {
-  const { fileName, fileType } = req.body;
+  const { filename, filetype } = req.body;
 
-  if (!fileName || !fileType) {
-    return res.status(400).json({ error: 'fileName e fileType obrigatórios' });
+  if (!filename || !filetype) {
+    return res.status(400).json({ error: 'filename e filetype obrigatórios' });
   }
 
-  const key = `covers/${Date.now()}-${fileName}`;
+  const cleanFileName = filename.replace(/\s+/g, '-');
+  const key = `covers/${Date.now()}-${cleanFileName}`;
 
   const command = new PutObjectCommand({
     Bucket: process.env.S3_BUCKET!,
     Key: key,
-    ContentType: fileType,
-    ACL: 'public-read',
+    ContentType: filetype,
   });
 
   try {
     const signedUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });
-    const publicUrl = `https://${process.env.S3_BUCKET}.s3.amazonaws.com/${key}`;
+
+    const region = process.env.AWS_REGION || 'us-east-1';
+    const publicUrl = `https://${process.env.S3_BUCKET}.s3.${region}.amazonaws.com/${key}`;
 
     res.json({ signedUrl, publicUrl });
   } catch (err) {

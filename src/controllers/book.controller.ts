@@ -9,9 +9,9 @@ export const bookController = {
   },
 
   create: async (req: any, res: any) => {
-    const { title, author, description, isbn, coverUrl } = req.body;
+    const { title, author, description, imageUrl, publishedDate } = req.body;
     const book = await prisma.book.create({
-      data: { title, author, description, isbn, coverUrl },
+      data: { title, author, description, imageUrl, publishedDate },
     });
     res.status(201).json(book);
   },
@@ -25,10 +25,10 @@ export const bookController = {
   },
 
   update: async (req: any, res: any) => {
-    const { title, author, description, isbn, coverUrl } = req.body;
+    const { title, author, description, imageUrl, publishedDate } = req.body;
     const book = await prisma.book.update({
       where: { id: req.params.id },
-      data: { title, author, description, isbn, coverUrl },
+      data: { title, author, description, imageUrl, publishedDate },
     });
     res.json(book);
   },
